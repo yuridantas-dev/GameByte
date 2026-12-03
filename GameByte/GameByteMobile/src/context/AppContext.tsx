@@ -170,16 +170,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const targetTab: ScreenTab = targetRole === "teacher" ? "teacher" : "home";
 
       setUserRole(targetRole);
-      setCurrentTab(targetTab);
-      setIsLoggedIn(true);
-      router.replace(TAB_ROUTES[targetTab] as any);
+      setIsAppLoading(true);
+      setLoadingMessage("Conectando sua conta...");
+      setTimeout(() => {
+        setCurrentTab(targetTab);
+        setIsLoggedIn(true);
+        setIsAppLoading(false);
+        router.replace(TAB_ROUTES[targetTab] as any);
+      }, 1100);
     },
     [userRole]
   );
 
   const logout = useCallback(() => {
-    setIsLoggedIn(false);
-    router.replace("/LoginScreen" as any);
+    setIsAppLoading(true);
+    setLoadingMessage("Desconectando...");
+    setTimeout(() => {
+      setIsLoggedIn(false);
+      setIsAppLoading(false);
+      router.replace("/LoginScreen" as any);
+    }, 700);
   }, []);
 
   const addXp = useCallback((amount: number) => {

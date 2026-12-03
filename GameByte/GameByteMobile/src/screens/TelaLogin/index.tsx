@@ -11,7 +11,7 @@ import {
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Lock, Mail, ShieldCheck } from "lucide-react-native";
+import { Lock, Mail, UserPlus } from "lucide-react-native";
 import { useApp } from "../../hooks/useApp";
 import { ButtonCustom } from "../../components/ButtonCustom";
 import { InputCustom } from "../../components/InputCustom";
@@ -245,25 +245,15 @@ export function TelaLogin() {
               }
             />
 
-            {/* Register Link (Clean & Uncluttered) */}
-            <View style={styles.registerRow}>
-              <Text style={styles.registerText}>Ainda não tem conta?</Text>
-              <TouchableOpacity
-                activeOpacity={0.75}
-                onPress={() => router.push("/CadastroScreen" as any)}
-                style={styles.registerPill}
-              >
-                <Text style={styles.registerLink}>Cadastrar</Text>
-              </TouchableOpacity>
-            </View>
-
-            {/* Security Notice Card */}
-            <View style={styles.securityCard}>
-              <ShieldCheck size={15} color="#4ade80" style={styles.securityIcon} />
-              <Text style={styles.securityText}>
-                Ambiente seguro autenticado pelo sistema de login do GameByte Mobile.
-              </Text>
-            </View>
+            {/* Clear & Comfortable Register Button */}
+            <ButtonCustom
+              title="Cadastrar"
+              variant="secondary"
+              onPress={() => router.push("/CadastroScreen" as any)}
+              disabled={loading}
+              icon={<UserPlus size={16} color="#d4c7ff" />}
+              style={styles.registerBtn}
+            />
 
             {/* Footer Support Link */}
             <View style={styles.footerRow}>

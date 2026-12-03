@@ -33,7 +33,7 @@ function RootLayoutContent() {
         <View style={styles.loadingOverlay}>
           <TelaCarregamento
             mensagem={loadingMessage}
-            duration={700}
+            duration={1800}
             onFinish={() => setAppLoading(false)}
           />
         </View>
