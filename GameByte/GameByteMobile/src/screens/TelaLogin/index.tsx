@@ -117,7 +117,7 @@ export function TelaLogin() {
             <View style={styles.heroTextContainer}>
               <Text style={styles.tagline}>SEU GAME DE APRENDIZADO</Text>
               <Text style={styles.heroTitle}>
-                Aprender pode{"\n"}ser o seu melhor{"\n"}
+                Aprender pode{"\n"}ser o seu{"\n"}melhor{" "}
                 <Text style={styles.highlightText}>jogo.</Text>
               </Text>
             </View>
