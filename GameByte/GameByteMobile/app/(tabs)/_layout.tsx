@@ -14,7 +14,7 @@ export default function TabsLayout() {
 
   return (
     <View style={styles.safeArea}>
-      <RNStatusBar barStyle="light-content" backgroundColor="#160d2e" translucent={false} />
+      <RNStatusBar barStyle="light-content" />
       <Cabecalho />
       <View style={styles.screenContainer}>
         <Tabs

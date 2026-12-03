@@ -73,7 +73,7 @@ export function TelaLogin() {
 
   return (
     <View style={styles.rootContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#754fdf" translucent={false} />
+      <StatusBar barStyle="light-content" />
 
       {/* Ambient background glow effects */}
       <View style={styles.glowTop} pointerEvents="none" />

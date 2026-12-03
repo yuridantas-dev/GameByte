@@ -26,8 +26,8 @@ Uma plataforma que transforma o estudo de tecnologia em uma jornada gamificada. 
 
 ## Tecnologias Utilizadas
 
-- **React Native (`0.86.3`)** e **React (`19.2.3`)**
-- **Expo (SDK 57)** com **Expo Router** (`Stack` e `(tabs)`)
+- **React Native (`0.88.1`)** e **React (`19.3.0`)**
+- **Expo (SDK 58)** com **Expo Router** (`Stack` e `(tabs)`)
 - **TypeScript (`6.0.3`)**
 - **React Context API** e Hooks (`useState`, `useEffect`, `useRef`, `useContext`, `usePathname` e hook customizado `useApp`)
 - **Lucide React Native**, **Expo Vector Icons**, **Expo Linear Gradient** e **React Native SVG**

@@ -75,7 +75,7 @@ export function TelaCadastro() {
 
   return (
     <View style={styles.rootContainer}>
-      <StatusBar barStyle="light-content" backgroundColor="#754fdf" translucent={false} />
+      <StatusBar barStyle="light-content" />
 
       <View style={styles.glowTop} pointerEvents="none" />
       <View style={styles.glowBottom} pointerEvents="none" />

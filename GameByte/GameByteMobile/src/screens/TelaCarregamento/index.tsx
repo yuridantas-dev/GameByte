@@ -66,7 +66,7 @@ export function TelaCarregamento({
 
   return (
     <View style={styles.container}>
-      <StatusBar barStyle="light-content" backgroundColor="#160d2e" translucent={false} />
+      <StatusBar barStyle="light-content" />
 
       <Animated.View style={[styles.contentBox, { opacity: fadeAnim }]}>
         {/* Logo with Encircling Spinning Loader Ring */}
