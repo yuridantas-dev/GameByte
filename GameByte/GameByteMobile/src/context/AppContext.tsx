@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { router, usePathname } from "expo-router";
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from "react";
+import { router } from "expo-router";
 import { Track, LevelInfo, UserRole, ClassStudent } from "../types";
 import { getLevelInfo, initialClassStudents } from "../data/mockData";
 
@@ -13,7 +13,7 @@ export const TAB_ROUTES: Record<ScreenTab, string> = {
   teacher: "/(tabs)/PainelProfessorScreen",
 };
 
-const PATHNAME_TO_TAB: Record<string, ScreenTab> = {
+export const PATHNAME_TO_TAB: Record<string, ScreenTab> = {
   "/HomeScreen": "home",
   "/TrilhasScreen": "tracks",
   "/RankingScreen": "ranking",
@@ -58,7 +58,6 @@ export interface AppContextType {
 export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState("Iniciando o GameByte...");
@@ -82,14 +81,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     cloud: 1,
     ai: 1,
   });
-
-  // Sincroniza a aba ativa com a rota atual do Expo Router
-  useEffect(() => {
-    const matchedTab = PATHNAME_TO_TAB[pathname];
-    if (matchedTab && matchedTab !== currentTab) {
-      setCurrentTab(matchedTab);
-    }
-  }, [pathname, currentTab]);
 
   // Temporizador em tempo real de 4 horas quando as vidas zeram
   useEffect(() => {
@@ -120,83 +111,84 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(interval);
   }, [rechargeEndTime]);
 
-  const levelInfo = getLevelInfo(totalXp, selectedAvatarId);
+  const levelInfo = useMemo(
+    () => getLevelInfo(totalXp, selectedAvatarId),
+    [totalXp, selectedAvatarId]
+  );
 
-  const handleSetCurrentTab = (tab: ScreenTab) => {
-    if (userRole === "teacher" && (tab === "home" || tab === "tracks")) {
-      setCurrentTab("teacher");
-      if (isLoggedIn) {
-        router.navigate(TAB_ROUTES.teacher as any);
+  const handleSetCurrentTab = useCallback(
+    (tab: ScreenTab) => {
+      if (userRole === "teacher" && (tab === "home" || tab === "tracks")) {
+        setCurrentTab("teacher");
+        if (isLoggedIn) {
+          router.navigate(TAB_ROUTES.teacher as any);
+        }
+        return;
       }
-      return;
-    }
 
-    // Aluno sem vidas não pode acessar as trilhas
-    if (userRole === "student" && tab === "tracks" && lives <= 0) {
-      if (!rechargeEndTime) {
+      if (userRole === "student" && tab === "tracks" && lives <= 0) {
+        if (!rechargeEndTime) {
+          setRechargeEndTime(Date.now() + 4 * 60 * 60 * 1000);
+        }
+        setShowOutOfLivesModal(true);
+        return;
+      }
+
+      setCurrentTab(tab);
+      if (isLoggedIn) {
+        router.navigate(TAB_ROUTES[tab] as any);
+      }
+    },
+    [userRole, isLoggedIn, lives, rechargeEndTime]
+  );
+
+  const handleSetShowOutOfLivesModal = useCallback(
+    (show: boolean) => {
+      if (show && lives <= 0 && !rechargeEndTime) {
         setRechargeEndTime(Date.now() + 4 * 60 * 60 * 1000);
       }
-      setShowOutOfLivesModal(true);
-      return;
-    }
+      setShowOutOfLivesModal(show);
+    },
+    [lives, rechargeEndTime]
+  );
 
-    setCurrentTab(tab);
-    if (isLoggedIn) {
-      router.navigate(TAB_ROUTES[tab] as any);
-    }
-  };
-
-  const handleSetShowOutOfLivesModal = (show: boolean) => {
-    if (show && lives <= 0 && !rechargeEndTime) {
-      setRechargeEndTime(Date.now() + 4 * 60 * 60 * 1000);
-    }
-    setShowOutOfLivesModal(show);
-  };
-
-  const handleSetUserRole = (role: UserRole) => {
+  const handleSetUserRole = useCallback((role: UserRole) => {
     setUserRole(role);
-    if (role === "teacher") {
-      setCurrentTab("teacher");
-    } else if (currentTab === "teacher") {
-      setCurrentTab("home");
-    }
-  };
+    setCurrentTab((prev) => {
+      if (role === "teacher") return "teacher";
+      if (prev === "teacher") return "home";
+      return prev;
+    });
+  }, []);
 
-  const setAppLoading = (loading: boolean, message = "Carregando...") => {
+  const setAppLoading = useCallback((loading: boolean, message = "Carregando...") => {
     setLoadingMessage(message);
     setIsAppLoading(loading);
-  };
+  }, []);
 
-  const login = (role?: UserRole) => {
-    const targetRole = role ?? userRole;
-    const targetTab: ScreenTab = targetRole === "teacher" ? "teacher" : "home";
+  const login = useCallback(
+    (role?: UserRole) => {
+      const targetRole = role ?? userRole;
+      const targetTab: ScreenTab = targetRole === "teacher" ? "teacher" : "home";
 
-    setUserRole(targetRole);
-    setIsAppLoading(true);
-    setLoadingMessage("Conectando sua conta...");
-    setTimeout(() => {
-      setIsLoggedIn(true);
+      setUserRole(targetRole);
       setCurrentTab(targetTab);
-      setIsAppLoading(false);
+      setIsLoggedIn(true);
       router.replace(TAB_ROUTES[targetTab] as any);
-    }, 1200);
-  };
+    },
+    [userRole]
+  );
 
-  const logout = () => {
-    setIsAppLoading(true);
-    setLoadingMessage("Desconectando...");
-    setTimeout(() => {
-      setIsLoggedIn(false);
-      setIsAppLoading(false);
-      router.replace("/LoginScreen" as any);
-    }, 800);
-  };
+  const logout = useCallback(() => {
+    setIsLoggedIn(false);
+    router.replace("/LoginScreen" as any);
+  }, []);
 
-  const addXp = (amount: number) => {
+  const addXp = useCallback((amount: number) => {
     setTotalXp((prev) => prev + amount);
-  };
+  }, []);
 
-  const loseLife = (amount = 0.5) => {
+  const loseLife = useCallback((amount = 0.5) => {
     let stillAlive = true;
     setLives((prev) => {
       const next = Math.max(0, Math.round((prev - amount) * 10) / 10);
@@ -208,16 +200,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
     return stillAlive;
-  };
+  }, []);
 
-  const rechargeLives = () => {
+  const rechargeLives = useCallback(() => {
     setLives(3.0);
     setRechargeEndTime(null);
     setRechargeHoursRemaining("04h 00m 00s");
     setShowOutOfLivesModal(false);
-  };
+  }, []);
 
-  const unlockNextStage = (trackId: string, currentStageId: number) => {
+  const unlockNextStage = useCallback((trackId: string, currentStageId: number) => {
     setUnlockedStages((prev) => {
       const current = prev[trackId] || 1;
       if (currentStageId >= current) {
@@ -225,64 +217,98 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
       return prev;
     });
-  };
+  }, []);
 
-  const getTrackProgress = (trackId: string) => {
-    const unlocked = unlockedStages[trackId] || 1;
-    const completed = unlocked - 1;
-    return Math.min(Math.round((completed / 5) * 100), 100);
-  };
-
-  const isTrackCompleted = (trackId: string) => {
-    return getTrackProgress(trackId) >= 100;
-  };
-
-  const isTrackUnlocked = (track: Track) => {
-    if (track.category === "fundamental" || !track.prerequisites || track.prerequisites.length === 0) {
-      return true;
-    }
-    return track.prerequisites.every((prereqId) => isTrackCompleted(prereqId));
-  };
-
-  return (
-    <AppContext.Provider
-      value={{
-        isLoggedIn,
-        setLoggedIn: setIsLoggedIn,
-        isAppLoading,
-        loadingMessage,
-        setAppLoading,
-        login,
-        logout,
-        userRole,
-        setUserRole: handleSetUserRole,
-        currentTab,
-        setCurrentTab: handleSetCurrentTab,
-        selectedTrackId,
-        setSelectedTrackId,
-        totalXp,
-        addXp,
-        levelInfo,
-        selectedAvatarId,
-        setSelectedAvatarId,
-        lives,
-        maxLives,
-        loseLife,
-        rechargeLives,
-        rechargeHoursRemaining,
-        showOutOfLivesModal,
-        setShowOutOfLivesModal: handleSetShowOutOfLivesModal,
-        unlockedStages,
-        unlockNextStage,
-        getTrackProgress,
-        isTrackCompleted,
-        isTrackUnlocked,
-        classStudents,
-      }}
-    >
-      {children}
-    </AppContext.Provider>
+  const getTrackProgress = useCallback(
+    (trackId: string) => {
+      const unlocked = unlockedStages[trackId] || 1;
+      const completed = unlocked - 1;
+      return Math.min(Math.round((completed / 5) * 100), 100);
+    },
+    [unlockedStages]
   );
+
+  const isTrackCompleted = useCallback(
+    (trackId: string) => getTrackProgress(trackId) >= 100,
+    [getTrackProgress]
+  );
+
+  const isTrackUnlocked = useCallback(
+    (track: Track) => {
+      if (track.category === "fundamental" || !track.prerequisites || track.prerequisites.length === 0) {
+        return true;
+      }
+      return track.prerequisites.every((prereqId) => isTrackCompleted(prereqId));
+    },
+    [isTrackCompleted]
+  );
+
+  const contextValue = useMemo(
+    () => ({
+      isLoggedIn,
+      setLoggedIn: setIsLoggedIn,
+      isAppLoading,
+      loadingMessage,
+      setAppLoading,
+      login,
+      logout,
+      userRole,
+      setUserRole: handleSetUserRole,
+      currentTab,
+      setCurrentTab: handleSetCurrentTab,
+      selectedTrackId,
+      setSelectedTrackId,
+      totalXp,
+      addXp,
+      levelInfo,
+      selectedAvatarId,
+      setSelectedAvatarId,
+      lives,
+      maxLives,
+      loseLife,
+      rechargeLives,
+      rechargeHoursRemaining,
+      showOutOfLivesModal,
+      setShowOutOfLivesModal: handleSetShowOutOfLivesModal,
+      unlockedStages,
+      unlockNextStage,
+      getTrackProgress,
+      isTrackCompleted,
+      isTrackUnlocked,
+      classStudents,
+    }),
+    [
+      isLoggedIn,
+      isAppLoading,
+      loadingMessage,
+      setAppLoading,
+      login,
+      logout,
+      userRole,
+      handleSetUserRole,
+      currentTab,
+      handleSetCurrentTab,
+      selectedTrackId,
+      totalXp,
+      addXp,
+      levelInfo,
+      selectedAvatarId,
+      lives,
+      loseLife,
+      rechargeLives,
+      rechargeHoursRemaining,
+      showOutOfLivesModal,
+      handleSetShowOutOfLivesModal,
+      unlockedStages,
+      unlockNextStage,
+      getTrackProgress,
+      isTrackCompleted,
+      isTrackUnlocked,
+      classStudents,
+    ]
+  );
+
+  return <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>;
 }
 
 export function useApp() {

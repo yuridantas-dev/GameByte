@@ -8,6 +8,7 @@ import {
   StatusBar,
   Platform,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { styles } from "./styles";
 
 const logoImage = require("../../../assets/logo_clean_transparent.png");
@@ -65,7 +66,7 @@ export function TelaCarregamento({
   });
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <StatusBar barStyle="light-content" />
 
       <Animated.View style={[styles.contentBox, { opacity: fadeAnim }]}>
@@ -97,6 +98,6 @@ export function TelaCarregamento({
         {/* Only "Carregando..." text below */}
         <Text style={styles.loadingText}>{mensagem}</Text>
       </Animated.View>
-    </View>
+    </SafeAreaView>
   );
 }

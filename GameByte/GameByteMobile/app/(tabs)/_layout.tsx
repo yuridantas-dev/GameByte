@@ -1,9 +1,12 @@
 import React from "react";
 import { StyleSheet, View, StatusBar as RNStatusBar } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { Redirect, Tabs } from "expo-router";
 import { useApp } from "../../src/hooks/useApp";
 import { Cabecalho } from "../../src/components/Cabecalho";
 import { MenuNavegacao } from "../../src/components/MenuNavegacao";
+
+const renderCustomTabBar = () => <MenuNavegacao />;
 
 export default function TabsLayout() {
   const { isLoggedIn } = useApp();
@@ -13,16 +16,19 @@ export default function TabsLayout() {
   }
 
   return (
-    <View style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea} edges={["top", "left", "right"]}>
       <RNStatusBar barStyle="light-content" />
       <Cabecalho />
       <View style={styles.screenContainer}>
         <Tabs
           screenOptions={{
             headerShown: false,
+            animation: "none",
+            lazy: false,
+            freezeOnBlur: true,
             sceneStyle: { backgroundColor: "#160d2e" },
           }}
-          tabBar={() => <MenuNavegacao />}
+          tabBar={renderCustomTabBar}
         >
           <Tabs.Screen name="HomeScreen" />
           <Tabs.Screen name="TrilhasScreen" />
@@ -31,7 +37,7 @@ export default function TabsLayout() {
           <Tabs.Screen name="PainelProfessorScreen" />
         </Tabs>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

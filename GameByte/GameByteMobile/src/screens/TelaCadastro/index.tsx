@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowLeft, Lock, Mail, User } from "lucide-react-native";
 import { useApp } from "../../hooks/useApp";
 import { ButtonCustom } from "../../components/ButtonCustom";
@@ -20,6 +21,7 @@ const TURMAS_OPTIONS = ["ADS 1", "ADS 2", "ADS 3", "ADS 4", "ADS 5"] as const;
 
 export function TelaCadastro() {
   const { login } = useApp();
+  const insets = useSafeAreaInsets();
 
   const [selectedRole, setSelectedRole] = useState<"student" | "teacher">("student");
   const [nome, setNome] = useState("");
@@ -71,6 +73,7 @@ export function TelaCadastro() {
     setErrorMessage(null);
     setLoading(true);
     login(selectedRole);
+    setLoading(false);
   };
 
   return (
@@ -90,7 +93,7 @@ export function TelaCadastro() {
             colors={["#754fdf", "#5535b7", "#2c165d"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.heroSection}
+            style={[styles.heroSection, { paddingTop: Math.max(insets.top, 16) + 12 }]}
           >
             <View style={styles.decorativeRingTop} pointerEvents="none" />
 
@@ -121,7 +124,7 @@ export function TelaCadastro() {
             </View>
           </LinearGradient>
 
-          <View style={styles.formSection}>
+          <View style={[styles.formSection, { paddingBottom: Math.max(insets.bottom, 24) }]}>
             <View style={styles.roleSegmentContainer}>
               <TouchableOpacity
                 style={[

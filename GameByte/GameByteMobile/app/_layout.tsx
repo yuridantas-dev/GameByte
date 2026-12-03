@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, View, Platform } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { Stack } from "expo-router";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "../src/context/AppContext";
 import { useApp } from "../src/hooks/useApp";
 import { TelaCarregamento } from "../src/screens/TelaCarregamento";
@@ -17,7 +18,7 @@ function RootLayoutContent() {
         screenOptions={{
           headerShown: false,
           contentStyle: { backgroundColor: "#160d2e" },
-          animation: "fade",
+          animation: "none",
         }}
       >
         <Stack.Screen name="index" />
@@ -32,7 +33,7 @@ function RootLayoutContent() {
         <View style={styles.loadingOverlay}>
           <TelaCarregamento
             mensagem={loadingMessage}
-            duration={2200}
+            duration={700}
             onFinish={() => setAppLoading(false)}
           />
         </View>
@@ -43,9 +44,11 @@ function RootLayoutContent() {
 
 export default function RootLayout() {
   return (
-    <AppProvider>
-      <RootLayoutContent />
-    </AppProvider>
+    <SafeAreaProvider>
+      <AppProvider>
+        <RootLayoutContent />
+      </AppProvider>
+    </SafeAreaProvider>
   );
 }
 

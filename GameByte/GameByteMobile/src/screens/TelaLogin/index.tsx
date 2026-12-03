@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Lock, Mail, ShieldCheck } from "lucide-react-native";
 import { useApp } from "../../hooks/useApp";
 import { ButtonCustom } from "../../components/ButtonCustom";
@@ -21,6 +22,7 @@ const appIconImage = require("../../../assets/logo_clean_transparent.png");
 
 export function TelaLogin() {
   const { login } = useApp();
+  const insets = useSafeAreaInsets();
 
   // Hooks avaliados na rubrica do professor (Critério 5: nomes significativos)
   const [selectedRole, setSelectedRole] = useState<"student" | "teacher">("student");
@@ -56,12 +58,14 @@ export function TelaLogin() {
     setErrorMessage(null);
     setLoading(true);
     login(selectedRole);
+    setLoading(false);
   };
 
   const handleGoogleLogin = () => {
     setErrorMessage(null);
     setLoading(true);
     login(selectedRole);
+    setLoading(false);
   };
 
   const handleSupportContact = () => {
@@ -90,7 +94,7 @@ export function TelaLogin() {
             colors={["#754fdf", "#5535b7", "#2c165d"]}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 1 }}
-            style={styles.heroSection}
+            style={[styles.heroSection, { paddingTop: Math.max(insets.top, 16) + 14 }]}
           >
             {/* Decorative background geometric rings */}
             <View style={styles.decorativeRingTop} pointerEvents="none" />
@@ -128,7 +132,7 @@ export function TelaLogin() {
           </LinearGradient>
 
           {/* Bottom Form Section */}
-          <View style={styles.formSection}>
+          <View style={[styles.formSection, { paddingBottom: Math.max(insets.bottom, 24) }]}>
             <Text style={styles.welcomeBadge}>ACESSO INSTITUCIONAL</Text>
             <Text style={styles.formTitle}>Entre e continue sua jornada.</Text>
 
