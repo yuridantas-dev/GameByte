@@ -9,6 +9,7 @@ import {
   Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
+import { router } from "expo-router";
 import { Lock, Mail, ShieldCheck } from "lucide-react-native";
 import { useApp } from "../../hooks/useApp";
 import { ButtonCustom } from "../../components/ButtonCustom";
@@ -227,6 +228,18 @@ export function TelaLogin() {
                 </View>
               }
             />
+
+            {/* Register Link (Clean & Uncluttered) */}
+            <View style={styles.registerRow}>
+              <Text style={styles.registerText}>Ainda não tem conta?</Text>
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => router.push("/CadastroScreen" as any)}
+                style={styles.registerPill}
+              >
+                <Text style={styles.registerLink}>Cadastrar</Text>
+              </TouchableOpacity>
+            </View>
 
             {/* Security Notice Card */}
             <View style={styles.securityCard}>

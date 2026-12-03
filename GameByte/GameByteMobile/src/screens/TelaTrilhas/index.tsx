@@ -85,6 +85,41 @@ export function TelaTrilhas() {
   const [answerSubmitted, setAnswerSubmitted] = useState(false);
   const [quizFinished, setQuizFinished] = useState(false);
   const [quizSuccess, setQuizSuccess] = useState(false);
+  const [quizPassed, setQuizPassed] = useState(false);
+  const [stageRewardClaimed, setStageRewardClaimed] = useState(false);
+
+  const completedActivitiesCount =
+    (puzzleSuccess ? 1 : 0) + (bugSolved ? 1 : 0) + (quizPassed ? 1 : 0);
+  const allActivitiesCompleted = puzzleSuccess && bugSolved && quizPassed;
+
+  const getNextPendingActivity = (): {
+    mode: "puzzle" | "bug" | "quiz";
+    label: string;
+  } | null => {
+    if (!puzzleSuccess) return { mode: "puzzle", label: "Ir para Montar Código" };
+    if (!bugSolved) return { mode: "bug", label: "Ir para Caça ao Bug" };
+    if (!quizPassed) return { mode: "quiz", label: "Ir para Quiz Tático" };
+    return null;
+  };
+
+  const tryCompleteStage = (
+    nextPuzzle: boolean,
+    nextBug: boolean,
+    nextQuiz: boolean
+  ) => {
+    if (
+      nextPuzzle &&
+      nextBug &&
+      nextQuiz &&
+      !stageRewardClaimed &&
+      selectedTrackId &&
+      activeStage
+    ) {
+      setStageRewardClaimed(true);
+      unlockNextStage(selectedTrackId, activeStage.id);
+      addXp(activeStage.xp);
+    }
+  };
 
   const selectedTrack = tracksData.find((t) => t.id === selectedTrackId);
   const stageGame =
@@ -96,6 +131,7 @@ export function TelaTrilhas() {
     if (!selectedTrackId) return;
     const game = getStageGameData(selectedTrackId, stage.id, stage.title);
     const shuffled = [...game.puzzle.blocks].sort(() => Math.random() - 0.5);
+    setGameSubMode("puzzle");
     setAvailableBlocks(shuffled);
     setPlacedBlocks([]);
     setPuzzleSuccess(false);
@@ -111,6 +147,8 @@ export function TelaTrilhas() {
     setAnswerSubmitted(false);
     setQuizFinished(false);
     setQuizSuccess(false);
+    setQuizPassed(false);
+    setStageRewardClaimed(false);
   };
 
   const getTrackIcon = (iconName: string) => {
@@ -198,8 +236,7 @@ export function TelaTrilhas() {
     if (isMatch) {
       setPuzzleSuccess(true);
       setPuzzleErrorMsg(null);
-      unlockNextStage(selectedTrackId, activeStage.id);
-      addXp(activeStage.xp);
+      tryCompleteStage(true, bugSolved, quizPassed);
     } else {
       setPuzzleSuccess(false);
       const alive = loseLife(0.5);
@@ -224,8 +261,7 @@ export function TelaTrilhas() {
     if (line.isBug) {
       setBugSolved(true);
       setBugWrongFeedback(null);
-      unlockNextStage(selectedTrackId, activeStage.id);
-      addXp(activeStage.xp);
+      tryCompleteStage(puzzleSuccess, true, quizPassed);
     } else {
       const alive = loseLife(0.5);
       setBugWrongFeedback(
@@ -272,12 +308,25 @@ export function TelaTrilhas() {
       setQuizSuccess(false);
     } else {
       setQuizFinished(true);
-      const isPassed = correctCount + (quizSuccess ? 1 : 0) >= 1;
-      if (isPassed) {
-        unlockNextStage(selectedTrackId, activeStage.id);
-        addXp(activeStage.xp);
+      const passedAll = questions.length > 0 && correctCount >= questions.length;
+      if (passedAll) {
+        setQuizPassed(true);
+        tryCompleteStage(puzzleSuccess, bugSolved, true);
       }
     }
+  };
+
+  const handleRetryQuiz = () => {
+    if (lives <= 0) {
+      setShowOutOfLivesModal(true);
+      return;
+    }
+    setCurrentQuestionIndex(0);
+    setCorrectCount(0);
+    setSelectedOption(null);
+    setAnswerSubmitted(false);
+    setQuizFinished(false);
+    setQuizSuccess(false);
   };
 
   const handleCloseModal = () => {
@@ -816,6 +865,25 @@ export function TelaTrilhas() {
                 ) : (
                   // --- TAB: JOGOS & DESAFIOS PRÁTICOS ---
                   <View style={styles.gamesTabContainer}>
+                    {/* Stage Completion Progress Bar (All 3 activities required) */}
+                    <View
+                      style={[
+                        styles.stageProgressBanner,
+                        allActivitiesCompleted && styles.stageProgressBannerDone,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          styles.stageProgressText,
+                          allActivitiesCompleted && styles.stageProgressTextDone,
+                        ]}
+                      >
+                        {allActivitiesCompleted
+                          ? "Todas as 3 atividades concluídas! Fase liberada."
+                          : `Progresso da fase: ${completedActivitiesCount}/3 atividades concluídas`}
+                      </Text>
+                    </View>
+
                     {/* Game Mode Switcher */}
                     <View style={styles.gameModeSelector}>
                       <TouchableOpacity
@@ -826,14 +894,19 @@ export function TelaTrilhas() {
                         onPress={() => setGameSubMode("puzzle")}
                         activeOpacity={0.7}
                       >
-                        <Text
-                          style={[
-                            styles.gameModeBtnText,
-                            gameSubMode === "puzzle" && styles.gameModeBtnTextActive,
-                          ]}
-                        >
-                          Montar Código
-                        </Text>
+                        <View style={styles.gameModeBtnInner}>
+                          {puzzleSuccess && (
+                            <Check size={11} color="#4ade80" strokeWidth={3} />
+                          )}
+                          <Text
+                            style={[
+                              styles.gameModeBtnText,
+                              gameSubMode === "puzzle" && styles.gameModeBtnTextActive,
+                            ]}
+                          >
+                            Montar Código
+                          </Text>
+                        </View>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -844,14 +917,19 @@ export function TelaTrilhas() {
                         onPress={() => setGameSubMode("bug")}
                         activeOpacity={0.7}
                       >
-                        <Text
-                          style={[
-                            styles.gameModeBtnText,
-                            gameSubMode === "bug" && styles.gameModeBtnTextActive,
-                          ]}
-                        >
-                          Caça ao Bug
-                        </Text>
+                        <View style={styles.gameModeBtnInner}>
+                          {bugSolved && (
+                            <Check size={11} color="#4ade80" strokeWidth={3} />
+                          )}
+                          <Text
+                            style={[
+                              styles.gameModeBtnText,
+                              gameSubMode === "bug" && styles.gameModeBtnTextActive,
+                            ]}
+                          >
+                            Caça ao Bug
+                          </Text>
+                        </View>
                       </TouchableOpacity>
 
                       <TouchableOpacity
@@ -862,14 +940,19 @@ export function TelaTrilhas() {
                         onPress={() => setGameSubMode("quiz")}
                         activeOpacity={0.7}
                       >
-                        <Text
-                          style={[
-                            styles.gameModeBtnText,
-                            gameSubMode === "quiz" && styles.gameModeBtnTextActive,
-                          ]}
-                        >
-                          Quiz Tático
-                        </Text>
+                        <View style={styles.gameModeBtnInner}>
+                          {quizPassed && (
+                            <Check size={11} color="#4ade80" strokeWidth={3} />
+                          )}
+                          <Text
+                            style={[
+                              styles.gameModeBtnText,
+                              gameSubMode === "quiz" && styles.gameModeBtnTextActive,
+                            ]}
+                          >
+                            Quiz Tático
+                          </Text>
+                        </View>
                       </TouchableOpacity>
                     </View>
 
@@ -983,10 +1066,20 @@ export function TelaTrilhas() {
                               </Text>
                             </View>
 
-                            <View style={styles.gameRewardBadge}>
-                              <Zap size={14} color="#facc15" fill="#facc15" />
-                              <Text style={styles.gameRewardText}>+{activeStage.xp} XP Conquistados!</Text>
-                            </View>
+                            {allActivitiesCompleted ? (
+                              <View style={styles.gameRewardBadge}>
+                                <Zap size={14} color="#facc15" fill="#facc15" />
+                                <Text style={styles.gameRewardText}>
+                                  Fase concluída! +{activeStage.xp} XP Conquistados!
+                                </Text>
+                              </View>
+                            ) : (
+                              <View style={styles.pendingActivityBanner}>
+                                <Text style={styles.pendingActivityText}>
+                                  Atividade concluída ({completedActivitiesCount}/3). Conclua as demais atividades para finalizar esta fase.
+                                </Text>
+                              </View>
+                            )}
                           </View>
                         )}
 
@@ -1014,15 +1107,30 @@ export function TelaTrilhas() {
                               <Play size={13} color="#ffffff" fill="#ffffff" />
                               <Text style={styles.gameExecuteText}>Executar Código</Text>
                             </TouchableOpacity>
-                          ) : (
-                            <TouchableOpacity
-                              style={styles.gameFinishButton}
-                              onPress={handleCloseModal}
-                              activeOpacity={0.8}
-                            >
-                              <Text style={styles.gameFinishText}>Continuar no Mapa</Text>
-                            </TouchableOpacity>
-                          )}
+                          ) : (() => {
+                              const nextPending = getNextPendingActivity();
+                              return nextPending ? (
+                                <TouchableOpacity
+                                  style={styles.gameExecuteButton}
+                                  onPress={() => setGameSubMode(nextPending.mode)}
+                                  activeOpacity={0.8}
+                                >
+                                  <Text style={styles.gameExecuteText}>
+                                    {nextPending.label}
+                                  </Text>
+                                </TouchableOpacity>
+                              ) : (
+                                <TouchableOpacity
+                                  style={styles.gameFinishButton}
+                                  onPress={handleCloseModal}
+                                  activeOpacity={0.8}
+                                >
+                                  <Text style={styles.gameFinishText}>
+                                    Finalizar Fase
+                                  </Text>
+                                </TouchableOpacity>
+                              );
+                            })()}
                         </View>
                       </View>
                     )}
@@ -1127,10 +1235,20 @@ export function TelaTrilhas() {
                               <Text style={styles.bugFixCode}>{stageGame.bugHunter.fixPreview}</Text>
                             </View>
 
-                            <View style={styles.gameRewardBadge}>
-                              <Zap size={14} color="#facc15" fill="#facc15" />
-                              <Text style={styles.gameRewardText}>+{activeStage.xp} XP Conquistados!</Text>
-                            </View>
+                            {allActivitiesCompleted ? (
+                              <View style={styles.gameRewardBadge}>
+                                <Zap size={14} color="#facc15" fill="#facc15" />
+                                <Text style={styles.gameRewardText}>
+                                  Fase concluída! +{activeStage.xp} XP Conquistados!
+                                </Text>
+                              </View>
+                            ) : (
+                              <View style={styles.pendingActivityBanner}>
+                                <Text style={styles.pendingActivityText}>
+                                  Atividade concluída ({completedActivitiesCount}/3). Conclua as demais atividades para finalizar esta fase.
+                                </Text>
+                              </View>
+                            )}
                           </View>
                         )}
 
@@ -1146,13 +1264,30 @@ export function TelaTrilhas() {
                           </TouchableOpacity>
 
                           {bugSolved ? (
-                            <TouchableOpacity
-                              style={styles.gameFinishButton}
-                              onPress={handleCloseModal}
-                              activeOpacity={0.8}
-                            >
-                              <Text style={styles.gameFinishText}>Continuar no Mapa</Text>
-                            </TouchableOpacity>
+                            (() => {
+                              const nextPending = getNextPendingActivity();
+                              return nextPending ? (
+                                <TouchableOpacity
+                                  style={styles.gameExecuteButton}
+                                  onPress={() => setGameSubMode(nextPending.mode)}
+                                  activeOpacity={0.8}
+                                >
+                                  <Text style={styles.gameExecuteText}>
+                                    {nextPending.label}
+                                  </Text>
+                                </TouchableOpacity>
+                              ) : (
+                                <TouchableOpacity
+                                  style={styles.gameFinishButton}
+                                  onPress={handleCloseModal}
+                                  activeOpacity={0.8}
+                                >
+                                  <Text style={styles.gameFinishText}>
+                                    Finalizar Fase
+                                  </Text>
+                                </TouchableOpacity>
+                              );
+                            })()
                           ) : (
                             <View style={styles.ideHintBox}>
                               <Text style={styles.ideHintText}>
@@ -1169,28 +1304,85 @@ export function TelaTrilhas() {
                       <View>
                         {quizFinished ? (
                           // Results View
-                          <View style={styles.resultsContainer}>
-                            <View style={styles.resultsIconBox}>
-                              <Sparkles size={28} color="#4ade80" />
-                            </View>
-                            <Text style={styles.resultsTitle}>Quiz Concluído!</Text>
-                            <Text style={styles.resultsSubtitle}>
-                              Parabéns! Você aplicou seus estudos com sucesso e somou XP na sua carreira.
-                            </Text>
+                          (() => {
+                            const totalQuestions =
+                              (quizQuestionsData[selectedTrackId!]?.[activeStage.id] || [])
+                                .length;
+                            const nextPending = getNextPendingActivity();
 
-                            <View style={styles.resultsXpBadge}>
-                              <Zap size={15} color="#ffd700" fill="#ffd700" />
-                              <Text style={styles.resultsXpText}>+ {activeStage.xp} XP</Text>
-                            </View>
+                            if (!quizPassed) {
+                              return (
+                                <View style={styles.resultsContainer}>
+                                  <View style={styles.resultsIconBoxWarning}>
+                                    <AlertTriangle size={28} color="#f87171" />
+                                  </View>
+                                  <Text style={styles.resultsTitle}>Quiz Incompleto</Text>
+                                  <Text style={styles.resultsSubtitle}>
+                                    Você acertou {correctCount} de {totalQuestions} questões. Acerte todas as questões do quiz para concluir esta atividade.
+                                  </Text>
 
-                            <TouchableOpacity
-                              style={styles.resultsContinueButton}
-                              onPress={handleCloseModal}
-                              activeOpacity={0.85}
-                            >
-                              <Text style={styles.resultsContinueText}>Continuar no Mapa</Text>
-                            </TouchableOpacity>
-                          </View>
+                                  <TouchableOpacity
+                                    style={styles.resultsRetryButton}
+                                    onPress={handleRetryQuiz}
+                                    activeOpacity={0.85}
+                                  >
+                                    <Text style={styles.resultsContinueText}>
+                                      Tentar Quiz Novamente
+                                    </Text>
+                                  </TouchableOpacity>
+                                </View>
+                              );
+                            }
+
+                            return (
+                              <View style={styles.resultsContainer}>
+                                <View style={styles.resultsIconBox}>
+                                  <Sparkles size={28} color="#4ade80" />
+                                </View>
+                                <Text style={styles.resultsTitle}>
+                                  {allActivitiesCompleted
+                                    ? "Fase Concluída!"
+                                    : "Quiz Concluído!"}
+                                </Text>
+                                <Text style={styles.resultsSubtitle}>
+                                  {allActivitiesCompleted
+                                    ? "Parabéns! Você concluiu todas as 3 atividades desta fase e desbloqueou a próxima etapa."
+                                    : `Você concluiu o Quiz Tático (${completedActivitiesCount}/3). Conclua as atividades restantes para liberar a próxima fase.`}
+                                </Text>
+
+                                {allActivitiesCompleted && (
+                                  <View style={styles.resultsXpBadge}>
+                                    <Zap size={15} color="#ffd700" fill="#ffd700" />
+                                    <Text style={styles.resultsXpText}>
+                                      + {activeStage.xp} XP
+                                    </Text>
+                                  </View>
+                                )}
+
+                                {nextPending ? (
+                                  <TouchableOpacity
+                                    style={styles.resultsNextActivityButton}
+                                    onPress={() => setGameSubMode(nextPending.mode)}
+                                    activeOpacity={0.85}
+                                  >
+                                    <Text style={styles.resultsContinueText}>
+                                      {nextPending.label}
+                                    </Text>
+                                  </TouchableOpacity>
+                                ) : (
+                                  <TouchableOpacity
+                                    style={styles.resultsContinueButton}
+                                    onPress={handleCloseModal}
+                                    activeOpacity={0.85}
+                                  >
+                                    <Text style={styles.resultsContinueText}>
+                                      Finalizar Fase e Voltar ao Mapa
+                                    </Text>
+                                  </TouchableOpacity>
+                                )}
+                              </View>
+                            );
+                          })()
                         ) : (
                           // Question Active View
                           (() => {
@@ -1210,14 +1402,14 @@ export function TelaTrilhas() {
                                   <TouchableOpacity
                                     style={styles.resultsContinueButton}
                                     onPress={() => {
-                                      unlockNextStage(selectedTrackId!, activeStage.id);
-                                      addXp(activeStage.xp);
-                                      handleCloseModal();
+                                      setQuizPassed(true);
+                                      setQuizFinished(true);
+                                      tryCompleteStage(puzzleSuccess, bugSolved, true);
                                     }}
                                     activeOpacity={0.85}
                                   >
                                     <Text style={styles.resultsContinueText}>
-                                      Concluir Etapa (+{activeStage.xp} XP)
+                                      Concluir Quiz
                                     </Text>
                                   </TouchableOpacity>
                                 </View>

@@ -207,6 +207,30 @@ export const styles = StyleSheet.create({
     color: "#4285f4",
     fontFamily: Platform.OS === "ios" ? "Helvetica" : "sans-serif",
   },
+  registerRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    marginTop: 14,
+  },
+  registerText: {
+    fontSize: 11.5,
+    color: "#a79abf",
+  },
+  registerPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 8,
+    backgroundColor: "rgba(117, 79, 223, 0.2)",
+    borderWidth: 1,
+    borderColor: "rgba(187, 170, 255, 0.3)",
+  },
+  registerLink: {
+    fontSize: 11.5,
+    fontWeight: "800",
+    color: "#d4c7ff",
+  },
   securityCard: {
     flexDirection: "row",
     alignItems: "center",

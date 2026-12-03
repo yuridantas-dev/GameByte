@@ -22,6 +22,7 @@ function RootLayoutContent() {
       >
         <Stack.Screen name="index" />
         <Stack.Screen name="LoginScreen" />
+        <Stack.Screen name="CadastroScreen" />
         <Stack.Screen name="(tabs)" />
       </Stack>
 
