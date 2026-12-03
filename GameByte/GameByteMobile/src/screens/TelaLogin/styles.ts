@@ -119,8 +119,8 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   heroTitle: {
-    fontSize: isSmallDevice ? 20 : 22.5,
-    lineHeight: isSmallDevice ? 25 : 28,
+    fontSize: isSmallDevice ? 22 : 24,
+    lineHeight: isSmallDevice ? 27 : 30,
     fontWeight: "800",
     color: "#ffffff",
     letterSpacing: -0.5,
