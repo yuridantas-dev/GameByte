@@ -19,7 +19,7 @@ import { styles } from "./styles";
 
 const mascotImage = require("../../../assets/mascote_transparent.png");
 const appIconImage = require("../../../assets/logo_clean_transparent.png");
-const heroBgImage = require("../../../assets/login_hero_bg.jpg");
+const heroesImage = require("../../../assets/login_heroes_transparent.png");
 
 export function TelaLogin() {
   const { login } = useApp();
@@ -91,24 +91,15 @@ export function TelaLogin() {
       >
         <View style={styles.cardContainer}>
           {/* Top Hero Section */}
-          <View
+          <LinearGradient
+            colors={["#14094a", "#261380", "#552ed8"]}
+            start={{ x: 0.75, y: 0 }}
+            end={{ x: 0.1, y: 1 }}
             style={[styles.heroSection, { paddingTop: Math.max(insets.top, 16) + 12 }]}
           >
-            {/* Hero Characters Background (pinned right so both heroes stay fully visible) */}
-            <Image
-              source={heroBgImage}
-              style={styles.heroBgImage}
-              resizeMode="cover"
-            />
-
-            {/* Subtle left scrim for crisp text legibility */}
-            <LinearGradient
-              colors={["rgba(15, 8, 56, 0.78)", "rgba(15, 8, 56, 0.35)", "transparent"]}
-              start={{ x: 0, y: 0.5 }}
-              end={{ x: 0.62, y: 0.5 }}
-              style={styles.heroScrim}
-              pointerEvents="none"
-            />
+            {/* Decorative background geometric rings */}
+            <View style={styles.decorativeRingTop} pointerEvents="none" />
+            <View style={styles.decorativeRingBottom} pointerEvents="none" />
 
             {/* Top Logo */}
             <View style={styles.logoRow}>
@@ -126,12 +117,21 @@ export function TelaLogin() {
             <View style={styles.heroTextContainer}>
               <Text style={styles.tagline}>SEU GAME DE APRENDIZADO</Text>
               <Text style={styles.heroTitle}>
-                Aprender pode ser o seu melhor{" "}
+                Aprender pode{"\n"}ser o seu melhor{"\n"}
                 <Text style={styles.highlightText}>jogo.</Text>
               </Text>
             </View>
 
-            {/* Original GameByte Mascot in foreground */}
+            {/* Two Tech Heroes Cutout (Back Layer) */}
+            <View style={styles.heroesBox} pointerEvents="none">
+              <Image
+                source={heroesImage}
+                style={styles.heroesImage}
+                resizeMode="contain"
+              />
+            </View>
+
+            {/* Original GameByte Mascot (Front Layer) */}
             <View style={styles.mascotBox} pointerEvents="none">
               <Image
                 source={mascotImage}
@@ -139,7 +139,7 @@ export function TelaLogin() {
                 resizeMode="contain"
               />
             </View>
-          </View>
+          </LinearGradient>
 
           {/* Bottom Form Section */}
           <View style={[styles.formSection, { paddingBottom: Math.max(insets.bottom, 24) }]}>
