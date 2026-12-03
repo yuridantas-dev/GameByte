@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   heroTextContainer: {
-    marginTop: isSmallDevice ? 36 : 44,
+    marginTop: isSmallDevice ? 54 : 66,
     maxWidth: isSmallDevice ? "46%" : "48%",
     zIndex: 5,
   },
