@@ -79,9 +79,12 @@ export function TelaPainelProfessor() {
     return true;
   });
 
-  const getAvatarImage = (avatarId: number) => {
-    const found = avatars3DData.find((a) => a.id === avatarId);
-    return found ? found.image : avatars3DData[0].image;
+  const getAvatarImage = (avatarId: number, studentLevel: number) => {
+    const unlockedAvatars = avatars3DData.filter((a) => a.levelRequired <= studentLevel);
+    const matched = unlockedAvatars.find((a) => a.id === avatarId);
+    if (matched) return matched.image;
+    const highestUnlocked = unlockedAvatars[unlockedAvatars.length - 1];
+    return highestUnlocked ? highestUnlocked.image : avatars3DData[0].image;
   };
 
   const currentTurmaMeta =
@@ -343,7 +346,7 @@ export function TelaPainelProfessor() {
               >
                 <View style={styles.studentCardTopRow}>
                   <Image
-                    source={getAvatarImage(student.avatarId)}
+                    source={getAvatarImage(student.avatarId, student.level)}
                     style={styles.studentAvatar}
                     resizeMode="cover"
                   />

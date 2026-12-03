@@ -6,7 +6,9 @@ import { useApp } from "../../src/hooks/useApp";
 import { Cabecalho } from "../../src/components/Cabecalho";
 import { MenuNavegacao } from "../../src/components/MenuNavegacao";
 
-const renderCustomTabBar = () => <MenuNavegacao />;
+const renderCustomTabBar = (props: any) => (
+  <MenuNavegacao state={props.state} navigation={props.navigation} />
+);
 
 export default function TabsLayout() {
   const { isLoggedIn } = useApp();
@@ -21,6 +23,7 @@ export default function TabsLayout() {
       <Cabecalho />
       <View style={styles.screenContainer}>
         <Tabs
+          detachInactiveScreens={false}
           screenOptions={{
             headerShown: false,
             animation: "none",

@@ -119,7 +119,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const handleSetCurrentTab = useCallback(
     (tab: ScreenTab) => {
       if (userRole === "teacher" && (tab === "home" || tab === "tracks")) {
-        setCurrentTab("teacher");
         if (isLoggedIn) {
           router.navigate(TAB_ROUTES.teacher as any);
         }
@@ -134,7 +133,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      setCurrentTab(tab);
       if (isLoggedIn) {
         router.navigate(TAB_ROUTES[tab] as any);
       }
