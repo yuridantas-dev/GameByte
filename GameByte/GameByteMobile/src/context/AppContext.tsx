@@ -1,16 +1,33 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { Track, LevelInfo, UserRole, ClassStudent, CreatedQuestion } from "../types";
-import { getLevelInfo, initialClassStudents, initialCreatedQuestions } from "../data/mockData";
+import { router, usePathname } from "expo-router";
+import { Track, LevelInfo, UserRole, ClassStudent } from "../types";
+import { getLevelInfo, initialClassStudents } from "../data/mockData";
 
 export type ScreenTab = "home" | "tracks" | "ranking" | "profile" | "teacher";
 
-interface AppContextType {
+export const TAB_ROUTES: Record<ScreenTab, string> = {
+  home: "/(tabs)/HomeScreen",
+  tracks: "/(tabs)/TrilhasScreen",
+  ranking: "/(tabs)/RankingScreen",
+  profile: "/(tabs)/PerfilScreen",
+  teacher: "/(tabs)/PainelProfessorScreen",
+};
+
+const PATHNAME_TO_TAB: Record<string, ScreenTab> = {
+  "/HomeScreen": "home",
+  "/TrilhasScreen": "tracks",
+  "/RankingScreen": "ranking",
+  "/PerfilScreen": "profile",
+  "/PainelProfessorScreen": "teacher",
+};
+
+export interface AppContextType {
   isLoggedIn: boolean;
   setLoggedIn?: (loggedIn: boolean) => void;
   isAppLoading: boolean;
   loadingMessage: string;
   setAppLoading: (loading: boolean, message?: string) => void;
-  login: () => void;
+  login: (role?: UserRole) => void;
   logout: () => void;
   userRole: UserRole;
   setUserRole: (role: UserRole) => void;
@@ -36,27 +53,22 @@ interface AppContextType {
   isTrackCompleted: (trackId: string) => boolean;
   isTrackUnlocked: (track: Track) => boolean;
   classStudents: ClassStudent[];
-  recordStudentActivity: (studentId: string) => void;
-  resetStudentXp: (studentId: string, newXp: number) => void;
-  createdQuestions: CreatedQuestion[];
-  addCustomQuestion: (question: Omit<CreatedQuestion, "id" | "createdAt">) => void;
-  deleteCustomQuestion: (questionId: string) => void;
 }
 
-const AppContext = createContext<AppContextType | undefined>(undefined);
+export const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAppLoading, setIsAppLoading] = useState(true);
   const [loadingMessage, setLoadingMessage] = useState("Iniciando o GameByte...");
   const [currentTab, setCurrentTab] = useState<ScreenTab>("home");
   const [userRole, setUserRole] = useState<UserRole>("student");
-  const [classStudents, setClassStudents] = useState<ClassStudent[]>(initialClassStudents);
-  const [createdQuestions, setCreatedQuestions] = useState<CreatedQuestion[]>(initialCreatedQuestions);
+  const [classStudents] = useState<ClassStudent[]>(initialClassStudents);
   const [selectedTrackId, setSelectedTrackId] = useState<string | null>(null);
-  const [totalXp, setTotalXp] = useState(1500); // Começa com 1.500 XP (exemplo do usuário!)
+  const [totalXp, setTotalXp] = useState(1500);
   const [selectedAvatarId, setSelectedAvatarId] = useState<number | null>(null);
-  const [lives, setLives] = useState(3.0); // 3 Corações cheios
+  const [lives, setLives] = useState(3.0);
   const maxLives = 3.0;
   const [showOutOfLivesModal, setShowOutOfLivesModal] = useState(false);
   const [rechargeEndTime, setRechargeEndTime] = useState<number | null>(null);
@@ -71,6 +83,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ai: 1,
   });
 
+  // Sincroniza a aba ativa com a rota atual do Expo Router
+  useEffect(() => {
+    const matchedTab = PATHNAME_TO_TAB[pathname];
+    if (matchedTab && matchedTab !== currentTab) {
+      setCurrentTab(matchedTab);
+    }
+  }, [pathname, currentTab]);
+
   // Temporizador em tempo real de 4 horas quando as vidas zeram
   useEffect(() => {
     if (!rechargeEndTime) return;
@@ -81,7 +101,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const totalSeconds = Math.max(0, Math.floor(diffMs / 1000));
 
       if (totalSeconds <= 0) {
-        // 4 Horas concluídas: restaura vidas automaticamente
         setLives(3.0);
         setRechargeEndTime(null);
         setRechargeHoursRemaining("04h 00m 00s");
@@ -106,8 +125,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const handleSetCurrentTab = (tab: ScreenTab) => {
     if (userRole === "teacher" && (tab === "home" || tab === "tracks")) {
       setCurrentTab("teacher");
+      if (isLoggedIn) {
+        router.navigate(TAB_ROUTES.teacher as any);
+      }
       return;
     }
+
     // Aluno sem vidas não pode acessar as trilhas
     if (userRole === "student" && tab === "tracks" && lives <= 0) {
       if (!rechargeEndTime) {
@@ -116,7 +139,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setShowOutOfLivesModal(true);
       return;
     }
+
     setCurrentTab(tab);
+    if (isLoggedIn) {
+      router.navigate(TAB_ROUTES[tab] as any);
+    }
   };
 
   const handleSetShowOutOfLivesModal = (show: boolean) => {
@@ -140,13 +167,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setIsAppLoading(loading);
   };
 
-  const login = () => {
+  const login = (role?: UserRole) => {
+    const targetRole = role ?? userRole;
+    const targetTab: ScreenTab = targetRole === "teacher" ? "teacher" : "home";
+
+    setUserRole(targetRole);
     setIsAppLoading(true);
     setLoadingMessage("Conectando sua conta...");
     setTimeout(() => {
       setIsLoggedIn(true);
-      setCurrentTab(userRole === "teacher" ? "teacher" : "home");
+      setCurrentTab(targetTab);
       setIsAppLoading(false);
+      router.replace(TAB_ROUTES[targetTab] as any);
     }, 1200);
   };
 
@@ -156,6 +188,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTimeout(() => {
       setIsLoggedIn(false);
       setIsAppLoading(false);
+      router.replace("/LoginScreen" as any);
     }, 800);
   };
 
@@ -208,55 +241,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (track.category === "fundamental" || !track.prerequisites || track.prerequisites.length === 0) {
       return true;
     }
-    // Professional track requires all prerequisites to be completed (100%)
     return track.prerequisites.every((prereqId) => isTrackCompleted(prereqId));
-  };
-
-  // Funções do Painel do Professor (História de Usuário & Avaliação de Software)
-  const recordStudentActivity = (studentId: string) => {
-    setClassStudents((prev) =>
-      prev.map((s) => {
-        if (s.id === studentId) {
-          const nowTime = new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-          return {
-            ...s,
-            lastActiveDaysAgo: 0,
-            lastActiveDate: `Hoje às ${nowTime}`,
-            riskOfDropout: false,
-            streak: s.streak === 0 ? 1 : s.streak + 1,
-          };
-        }
-        return s;
-      })
-    );
-  };
-
-  const resetStudentXp = (studentId: string, newXp: number) => {
-    setClassStudents((prev) =>
-      prev.map((s) => {
-        if (s.id === studentId) {
-          return {
-            ...s,
-            xp: newXp,
-            level: Math.max(1, Math.floor(newXp / 2000) + 1),
-          };
-        }
-        return s;
-      })
-    );
-  };
-
-  const addCustomQuestion = (newQ: Omit<CreatedQuestion, "id" | "createdAt">) => {
-    const questionObj: CreatedQuestion = {
-      ...newQ,
-      id: `q-prof-${Date.now()}`,
-      createdAt: new Date().toLocaleDateString("pt-BR"),
-    };
-    setCreatedQuestions((prev) => [questionObj, ...prev]);
-  };
-
-  const deleteCustomQuestion = (questionId: string) => {
-    setCreatedQuestions((prev) => prev.filter((q) => q.id !== questionId));
   };
 
   return (
@@ -293,11 +278,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isTrackCompleted,
         isTrackUnlocked,
         classStudents,
-        recordStudentActivity,
-        resetStudentXp,
-        createdQuestions,
-        addCustomQuestion,
-        deleteCustomQuestion,
       }}
     >
       {children}

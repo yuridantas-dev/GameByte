@@ -2,28 +2,24 @@ import React, { useState } from "react";
 import {
   View,
   Text,
-  StyleSheet,
   Image,
   TouchableOpacity,
   StatusBar,
   ScrollView,
-  Platform,
-  Dimensions,
+  Alert,
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Lock, Mail, ShieldCheck } from "lucide-react-native";
-import { useApp } from "../context/AppContext";
-import { ButtonCustom } from "../components/ButtonCustom";
-import { InputCustom } from "../components/InputCustom";
+import { useApp } from "../../hooks/useApp";
+import { ButtonCustom } from "../../components/ButtonCustom";
+import { InputCustom } from "../../components/InputCustom";
+import { styles } from "./styles";
 
-const { width: screenWidth } = Dimensions.get("window");
-const isSmallDevice = screenWidth < 375;
-
-const mascotImage = require("../../assets/mascote_transparent.png");
-const appIconImage = require("../../assets/logo_clean_transparent.png");
+const mascotImage = require("../../../assets/mascote_transparent.png");
+const appIconImage = require("../../../assets/logo_clean_transparent.png");
 
 export function TelaLogin() {
-  const { login, setUserRole, setCurrentTab } = useApp();
+  const { login } = useApp();
 
   // Hooks avaliados na rubrica do professor (Critério 5: nomes significativos)
   const [selectedRole, setSelectedRole] = useState<"student" | "teacher">("student");
@@ -58,24 +54,20 @@ export function TelaLogin() {
 
     setErrorMessage(null);
     setLoading(true);
-    setUserRole(selectedRole);
-    if (selectedRole === "teacher") {
-      setCurrentTab("teacher");
-    } else {
-      setCurrentTab("home");
-    }
-    login();
+    login(selectedRole);
   };
 
   const handleGoogleLogin = () => {
+    setErrorMessage(null);
     setLoading(true);
-    setUserRole(selectedRole);
-    if (selectedRole === "teacher") {
-      setCurrentTab("teacher");
-    } else {
-      setCurrentTab("home");
-    }
-    login();
+    login(selectedRole);
+  };
+
+  const handleSupportContact = () => {
+    Alert.alert(
+      "Suporte da Coordenação",
+      "Em caso de dúvidas sobre seu acesso institucional ao GameByte, entre em contato com a coordenação de ADS da Faculdade CCI pelo e-mail coordenacao@portalcci.com.br."
+    );
   };
 
   return (
@@ -247,7 +239,7 @@ export function TelaLogin() {
             {/* Footer Support Link */}
             <View style={styles.footerRow}>
               <Text style={styles.footerText}>Precisa de suporte? </Text>
-              <TouchableOpacity activeOpacity={0.7}>
+              <TouchableOpacity activeOpacity={0.7} onPress={handleSupportContact}>
                 <Text style={styles.footerLink}>Fale com a coordenação</Text>
               </TouchableOpacity>
             </View>
@@ -257,278 +249,3 @@ export function TelaLogin() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  rootContainer: {
-    flex: 1,
-    backgroundColor: "#20113f",
-  },
-  scrollContent: {
-    flexGrow: 1,
-    justifyContent: "center",
-  },
-  cardContainer: {
-    flex: 1,
-    width: "100%",
-    maxWidth: 500,
-    backgroundColor: "#20113f",
-    alignSelf: "center",
-    overflow: "hidden",
-  },
-
-  // Glows
-  glowTop: {
-    position: "absolute",
-    top: -50,
-    left: -60,
-    width: 240,
-    height: 240,
-    borderRadius: 120,
-    backgroundColor: "#6944df",
-    opacity: 0.28,
-  },
-  glowBottom: {
-    position: "absolute",
-    bottom: -60,
-    right: -50,
-    width: 260,
-    height: 260,
-    borderRadius: 130,
-    backgroundColor: "#963c94",
-    opacity: 0.22,
-  },
-
-  // Hero Section
-  heroSection: {
-    position: "relative",
-    paddingTop: Platform.OS === "ios" ? 28 : 22,
-    paddingHorizontal: 20,
-    paddingBottom: 28,
-    minHeight: isSmallDevice ? 245 : 270,
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-    overflow: "hidden",
-  },
-  decorativeRingTop: {
-    position: "absolute",
-    top: -30,
-    right: -40,
-    width: 170,
-    height: 170,
-    borderRadius: 85,
-    borderWidth: 22,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-  },
-  decorativeRingBottom: {
-    position: "absolute",
-    bottom: -70,
-    left: -40,
-    width: 180,
-    height: 180,
-    borderRadius: 90,
-    borderWidth: 24,
-    borderColor: "rgba(196, 178, 255, 0.14)",
-  },
-  logoRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    zIndex: 3,
-  },
-  logoIconBox: {
-    width: 34,
-    height: 34,
-    borderRadius: 12,
-    backgroundColor: "#6b4ee8",
-    overflow: "hidden",
-    shadowColor: "#5e43dd",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.35,
-    shadowRadius: 8,
-    elevation: 4,
-  },
-  logoIcon: {
-    width: "100%",
-    height: "100%",
-  },
-  logoText: {
-    fontSize: 20,
-    fontWeight: "800",
-    color: "#ffffff",
-    letterSpacing: -0.6,
-  },
-  heroTextContainer: {
-    marginTop: isSmallDevice ? 34 : 44,
-    maxWidth: isSmallDevice ? "56%" : "60%",
-    zIndex: 2,
-  },
-  tagline: {
-    fontSize: 8.5,
-    fontWeight: "800",
-    color: "#dfd6ff",
-    letterSpacing: 1.4,
-    textTransform: "uppercase",
-    marginBottom: 8,
-  },
-  heroTitle: {
-    fontSize: isSmallDevice ? 19 : 22,
-    lineHeight: isSmallDevice ? 24 : 27,
-    fontWeight: "800",
-    color: "#ffffff",
-    letterSpacing: -0.5,
-    marginTop: 2,
-  },
-  highlightText: {
-    color: "#f6c768",
-  },
-  heroDescription: {
-    fontSize: 10.5,
-    lineHeight: 15.5,
-    color: "#e2d9ff",
-    opacity: 0.92,
-    marginTop: 8,
-  },
-  mascotBox: {
-    position: "absolute",
-    right: isSmallDevice ? -40 : -50,
-    bottom: isSmallDevice ? -18 : -22,
-    width: isSmallDevice ? 215 : 255,
-    height: isSmallDevice ? 215 : 255,
-    zIndex: 1,
-  },
-  mascotImage: {
-    width: "100%",
-    height: "100%",
-  },
-
-  // Form Section
-  formSection: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
-    paddingBottom: 28,
-  },
-  welcomeBadge: {
-    fontSize: 9,
-    fontWeight: "800",
-    color: "#a997ff",
-    letterSpacing: 1.6,
-    textTransform: "uppercase",
-    marginBottom: 4,
-  },
-  formTitle: {
-    fontSize: 17,
-    fontWeight: "800",
-    color: "#ffffff",
-    letterSpacing: -0.3,
-  },
-  formSubtitle: {
-    fontSize: 11,
-    color: "#b4a5d3",
-    marginTop: 3,
-    marginBottom: 16,
-    lineHeight: 15,
-  },
-  submitBtn: {
-    marginTop: 4,
-  },
-  dividerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginVertical: 14,
-    gap: 10,
-  },
-  dividerLine: {
-    flex: 1,
-    height: 1,
-    backgroundColor: "rgba(255, 255, 255, 0.08)",
-  },
-  dividerText: {
-    fontSize: 8.5,
-    fontWeight: "800",
-    color: "#9184aa",
-    letterSpacing: 1,
-  },
-  googleIconBadge: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: "#ffffff",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  googleIconLetter: {
-    fontSize: 13,
-    fontWeight: "900",
-    color: "#4285f4",
-    fontFamily: Platform.OS === "ios" ? "Helvetica" : "sans-serif",
-  },
-  securityCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "rgba(255, 255, 255, 0.03)",
-    borderRadius: 12,
-    padding: 10,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.06)",
-    marginTop: 14,
-    gap: 8,
-  },
-  securityIcon: {
-    flexShrink: 0,
-  },
-  securityText: {
-    flex: 1,
-    fontSize: 10,
-    color: "#a79abf",
-    lineHeight: 13.5,
-  },
-  footerRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    marginTop: 18,
-  },
-  footerText: {
-    fontSize: 11,
-    color: "#9385af",
-  },
-  footerLink: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: "#bbaaff",
-    textDecorationLine: "underline",
-  },
-  roleSegmentContainer: {
-    flexDirection: "row",
-    backgroundColor: "rgba(0, 0, 0, 0.35)",
-    borderRadius: 14,
-    padding: 3,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.08)",
-  },
-  roleSegmentBtn: {
-    flex: 1,
-    paddingVertical: 10,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: 11,
-  },
-  roleSegmentBtnActive: {
-    backgroundColor: "#6b4ee8",
-    shadowColor: "#6b4ee8",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.4,
-    shadowRadius: 5,
-    elevation: 3,
-  },
-  roleSegmentText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: "#9487b0",
-  },
-  roleSegmentTextActive: {
-    color: "#ffffff",
-    fontWeight: "800",
-  },
-});
