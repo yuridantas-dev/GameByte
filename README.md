@@ -1,65 +1,102 @@
-<img width="1024" height="1024" alt="WhatsApp Image 2026-08-21 at 12 07 41 (1)" src="https://github.com/user-attachments/assets/46c3c493-7174-47a0-b843-de76d0b230eb" />
+<img width="1024" height="1024" alt="GameByte Banner" src="https://github.com/user-attachments/assets/46c3c493-7174-47a0-b843-de76d0b230eb" />
 
-
-# 🎮 GameByte
+# GameByte
 
 **Aprenda tecnologia jogando.**
 
-O GameByte é um aplicativo de estudos gamificado, no estilo Duolingo, feito para
-os estudantes de Análise e Desenvolvimento de Sistemas (ADS) da Faculdade CCI.
+O **GameByte** é um aplicativo mobile multiplataforma de gamificação acadêmica desenvolvido em **React Native + Expo + TypeScript** para os estudantes e docentes do curso de Análise e Desenvolvimento de Sistemas (ADS) da **Faculdade CCI**.
 
-## 🤔 O que é
+## O que é
 
-Um app que transforma o estudo em um jogo. Em vez de ler conteúdo solto, você
-segue um caminho de fases, resolve desafios, ganha pontos e vê seu progresso
-crescer a cada dia.
+Uma plataforma que transforma o estudo de tecnologia em uma jornada gamificada. Os alunos avançam por trilhas e fases, estudam guias técnicos, resolvem desafios práticos, acumulam XP, evoluem avatares e competem no ranking, enquanto os professores acompanham as turmas de ADS e monitoram a frequência dos estudantes.
 
-## 🎯 Objetivo principal
+## Perfis de Acesso
 
-Tornar o aprendizado de tecnologia mais leve, divertido e constante, ajudando o
-estudante a criar o hábito de estudar um pouco todos os dias.
+- **Aluno (`@faculdadecci.com.br`):** acesso às abas **Início**, **Trilhas**, **Ranking** e **Perfil**.
+- **Professor (`@portalcci.com.br`):** acesso exclusivo às abas **Docente**, **Ranking** e **Perfil Institucional**.
 
-## 💡 Para que serve
+## Funcionalidades Principais
 
-- Reforçar o conteúdo visto em sala de aula
-- Manter o estudante motivado com recompensas e metas
-- Mostrar a evolução de cada um de forma clara
-- Criar uma competição saudável entre os colegas
+- **Trilhas Fundamentais e Profissionalizantes:** conteúdo organizado em fases sequenciais, com pré-requisitos para especializações.
+- **Guias de Estudo e Desafios Práticos:** cada fase reúne resumo técnico, conceitos-chave e três modos práticos (Montar Código, Caça ao Bug e Quiz Tático).
+- **Sistema de Vidas e Recarga de 4 Horas:** erros consomem meio coração (-0,5 vida); ao zerar as vidas, as atividades são bloqueadas automaticamente e inicia uma contagem regressiva em tempo real de 4 horas para restauração completa.
+- **XP, Níveis, Badges e Avatares 3D:** progressão automática por faixas de pontuação com desbloqueio de avatares e medalhas.
+- **Ranking da Turma:** pódio de destaque, classificação semanal/mensal e inspeção de avatares.
+- **Painel do Professor:** acompanhamento das turmas **ADS 1 a ADS 5**, busca por nome ou e-mail e filtros de frequência destacando alunos em risco (mais de 7 dias sem acesso).
 
-## 👥 Para quem é
+## Tecnologias Utilizadas
 
-Estudantes de ADS da Faculdade CCI. O acesso é feito com o e-mail
-institucional `@faculdadecci.com.br`.
+- **React Native (`0.86.3`)** e **React (`19.2.3`)**
+- **Expo (SDK 57)** com **Expo Router** (`Stack` e `(tabs)`)
+- **TypeScript (`6.0.3`)**
+- **React Context API** e Hooks (`useState`, `useEffect`, `useRef`, `useContext`, `usePathname` e hook customizado `useApp`)
+- **Lucide React Native**, **Expo Vector Icons**, **Expo Linear Gradient** e **React Native SVG**
 
-## ⚙️ O que ele faz
+## Estrutura do Projeto
 
-- 🗺️ **Trilhas de conhecimento:** o conteúdo é organizado em fases, que vão sendo desbloqueadas conforme você avança
-- 🧠 **Atividades:** quizzes e desafios com resposta na hora, mostrando se você acertou ou errou e por quê
-- ⭐ **XP e níveis:** cada lição concluída rende pontos e faz você subir de nível
-- 🏆 **Ranking:** veja como você está em relação à galera, na semana e no geral
-- 🏅 **Badges:** medalhas e troféus por conquistas, como concluir sua primeira lição ou uma trilha inteira
+```text
+GameByte/
+└── GameByteMobile/
+    ├── app/                          # Rotas do Expo Router
+    │   ├── _layout.tsx               # Layout raiz (Stack + AppProvider + Modal de Vidas)
+    │   ├── index.tsx                 # Redirecionamento inicial
+    │   ├── LoginScreen.tsx           # Rota da tela de login
+    │   └── (tabs)/                   # Navegacao por abas
+    │       ├── _layout.tsx           # Layout das abas com Cabecalho e MenuNavegacao
+    │       ├── HomeScreen.tsx
+    │       ├── TrilhasScreen.tsx
+    │       ├── RankingScreen.tsx
+    │       ├── PerfilScreen.tsx
+    │       └── PainelProfessorScreen.tsx
+    ├── assets/                       # Logo, mascote, icones e avatares
+    └── src/
+        ├── components/               # Componentes reutilizaveis (index.tsx + styles.ts)
+        │   ├── ButtonCustom/
+        │   ├── Cabecalho/
+        │   ├── HeartDisplay/
+        │   ├── InputCustom/
+        │   ├── MenuNavegacao/
+        │   └── OutOfLivesModal/
+        ├── context/                  # Estado global (AppContext.tsx)
+        ├── data/                     # Dados de trilhas, fases, quizzes e turmas
+        ├── hooks/                    # Hook customizado (useApp.ts)
+        ├── screens/                  # Telas modularizadas (index.tsx + styles.ts)
+        │   ├── TelaCarregamento/
+        │   ├── TelaInicio/
+        │   ├── TelaLogin/
+        │   ├── TelaPainelProfessor/
+        │   ├── TelaPerfil/
+        │   ├── TelaRanking/
+        │   └── TelaTrilhas/
+        └── types/                    # Interfaces TypeScript (index.ts)
+```
 
-## 📱 Telas
+## Como Rodar o Projeto
 
-| Tela | O que você encontra |
-|---|---|
-| **Login** | Entrada rápida com a conta Google da faculdade |
-| **Início** | Seu progresso do dia, seu XP e o botão para continuar estudando |
-| **Trilhas** | O mapa das fases, mostrando o que está concluído, liberado ou bloqueado |
-| **Atividades** | Perguntas e desafios, com feedback e uma tela de recompensa com confete |
-| **Ranking** | Pódio dos melhores, classificação semanal e geral e sua galeria de medalhas |
+1. Acesse o diretório do aplicativo mobile:
 
-## 🚀 Como usar
+```bash
+cd GameByte/GameByteMobile
+```
 
-1. Abra o app e entre com seu e-mail da faculdade
-2. Escolha uma trilha e comece pela primeira fase
-3. Complete as atividades para ganhar XP
-4. Desbloqueie novas fases, suba no ranking e conquiste badges
+2. Instale as dependências:
 
-## 📄 Sobre o projeto
+```bash
+npm install
+```
 
-Projeto Integrador desenvolvido na Faculdade CCI.
+3. Inicie o servidor Expo:
 
-- Yuri Dantas
+```bash
+npx expo start
+```
+
+4. Abra o aplicativo **Expo Go** no smartphone (Android ou iOS) e escaneie o QR Code exibido no terminal, ou pressione `w` para abrir no navegador.
+
+## Equipe
+
+Projeto Integrador desenvolvido no curso de Análise e Desenvolvimento de Sistemas da **Faculdade CCI**:
+
 - Gabriel Henrique
-- João Vitor
+- João Vitor Lima
+- Marcos Yuri Dantas
