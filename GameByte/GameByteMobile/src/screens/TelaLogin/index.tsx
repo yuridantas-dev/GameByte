@@ -116,9 +116,11 @@ export function TelaLogin() {
             {/* Hero Copy */}
             <View style={styles.heroTextContainer}>
               <Text style={styles.tagline}>SEU GAME DE APRENDIZADO</Text>
-              <Text style={styles.heroTitle}>
-                Aprenda{"\n"}tecnologia{"\n"}
-                <Text style={styles.highlightText}>jogando.</Text>
+              <Text style={styles.heroTitle} numberOfLines={1}>
+                Aprenda tecnologia
+              </Text>
+              <Text style={styles.highlightHeroWord} numberOfLines={1}>
+                jogando.
               </Text>
             </View>
 

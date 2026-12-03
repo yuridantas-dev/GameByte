@@ -106,7 +106,7 @@ export const styles = StyleSheet.create({
     letterSpacing: -0.6,
   },
   heroTextContainer: {
-    marginTop: isSmallDevice ? 28 : 36,
+    marginTop: isSmallDevice ? 36 : 44,
     maxWidth: isSmallDevice ? "46%" : "48%",
     zIndex: 5,
   },
@@ -119,15 +119,19 @@ export const styles = StyleSheet.create({
     marginBottom: 8,
   },
   heroTitle: {
-    fontSize: isSmallDevice ? 22 : 24,
-    lineHeight: isSmallDevice ? 27 : 30,
+    fontSize: isSmallDevice ? 14.5 : 16,
+    lineHeight: isSmallDevice ? 19 : 21,
     fontWeight: "800",
     color: "#ffffff",
-    letterSpacing: -0.5,
-    marginTop: 2,
+    letterSpacing: -0.3,
   },
-  highlightText: {
+  highlightHeroWord: {
+    fontSize: isSmallDevice ? 29 : 33,
+    lineHeight: isSmallDevice ? 34 : 38,
+    fontWeight: "900",
     color: "#f6c768",
+    letterSpacing: -0.8,
+    marginTop: 1,
   },
   heroDescription: {
     fontSize: 10.5,
